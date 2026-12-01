@@ -22,7 +22,7 @@ Formats a value as a short text for a message, such as an error message. It neve
 - A `Map` is shown as `Map(<size>)` and a `Set` as `Set(<size>)`, such as `Map(2)`.
 - Any other object or array is shown as JSON.
 - A function is shown as `[function]`.
-- An object that cannot be turned into JSON, such as one with a circular reference or a `BigInt` value, is shown as `[object]`.
+- An object that cannot be read or turned into JSON, such as a revoked `Proxy`, one whose getter throws, or one with a circular reference or a `BigInt` value, is shown as `[object]`.
 - Any other value, such as a number, `null`, `undefined` or a symbol, is shown with `String`.
 - A result longer than 50 UTF-16 code units is cut to at most 50, never inside a surrogate pair, and ends with `…`.
 

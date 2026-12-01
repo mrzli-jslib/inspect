@@ -18,8 +18,34 @@ function createThrowingError(): Error {
   return error;
 }
 
+function createRevokedProxy(): object {
+  const { proxy, revoke } = Proxy.revocable({}, {});
+  revoke();
+  return proxy;
+}
+
+function createThrowingGetterObject(): object {
+  return {
+    get id(): number {
+      throw new Error('getter');
+    },
+  };
+}
+
+function createErrorWithName(name: unknown): Error {
+  const error = new Error();
+  Object.defineProperty(error, 'name', { value: name });
+  return error;
+}
+
 class CustomError extends Error {
   public override name = 'CustomError';
+}
+
+class ThrowingSizeMap extends Map<unknown, unknown> {
+  public override get size(): number {
+    throw new Error('size');
+  }
 }
 
 describe('format-value', () => {
@@ -63,6 +89,16 @@ describe('format-value', () => {
         expected: 'Error',
       },
       {
+        description: 'shows an error whose name is a symbol',
+        input: createErrorWithName(Symbol('tag')),
+        expected: 'Symbol(tag)',
+      },
+      {
+        description: 'shows an error whose name is undefined',
+        input: createErrorWithName(undefined),
+        expected: 'undefined',
+      },
+      {
         description: 'replaces an error whose message cannot be read',
         input: createThrowingError(),
         expected: '[object]',
@@ -77,6 +113,41 @@ describe('format-value', () => {
       },
       { description: 'shows an empty map', input: new Map(), expected: 'Map(0)' },
       { description: 'shows a set as its size', input: new Set([1, 2, 3]), expected: 'Set(3)' },
+      {
+        description: 'replaces a revoked proxy',
+        input: createRevokedProxy(),
+        expected: '[object]',
+      },
+      {
+        // `size` checks that its receiver is a real `Map`, so it throws on the proxy.
+        description: 'replaces a proxied map whose size cannot be read',
+        input: new Proxy(new Map(), {}),
+        expected: '[object]',
+      },
+      {
+        description: 'replaces a map whose size getter throws',
+        input: new ThrowingSizeMap(),
+        expected: '[object]',
+      },
+      {
+        description: 'replaces an object whose getter throws',
+        input: createThrowingGetterObject(),
+        expected: '[object]',
+      },
+      {
+        description: 'replaces an object whose toJSON throws',
+        input: {
+          toJSON: () => {
+            throw new Error('toJSON');
+          },
+        },
+        expected: '[object]',
+      },
+      {
+        description: 'shows a symbol without a description',
+        input: Symbol(),
+        expected: 'Symbol()',
+      },
       {
         description: 'truncates a long error message',
         input: new Error('a'.repeat(100)),

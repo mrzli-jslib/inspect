@@ -11,9 +11,10 @@ const HIGH_SURROGATE_END = 0xdbff;
  * subclass, is shown as `<name>: <message>`, or as just the name when the
  * message is empty. A `Map` is shown as `Map(<size>)` and a `Set` as
  * `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
- * shown as `[function]`, and an object that cannot be turned into JSON, such
- * as one with a circular reference or a `BigInt` value, is shown as
- * `[object]`. Any other value is shown with `String`.
+ * shown as `[function]`, and an object that cannot be read or turned into
+ * JSON, such as a revoked `Proxy`, one whose getter throws, or one with a
+ * circular reference or a `BigInt` value, is shown as `[object]`. Any other
+ * value is shown with `String`.
  * A result longer than 50 UTF-16 code units is cut to at most 50, never inside
  * a surrogate pair, and ends with `…`. The function never throws.
  *
@@ -50,7 +51,21 @@ function formatUntruncated(value: unknown): string {
   return String(value);
 }
 
+// Any step on an object may throw: `instanceof` on a revoked `Proxy`, a getter
+// such as `size`, `name` or `message`, a `toJSON` method, or `JSON.stringify`
+// itself on a circular reference or a `BigInt`. One `try` covers them all.
 function formatObject(value: object): string {
+  try {
+    return formatReadableObject(value);
+  } catch {
+    return OBJECT_PLACEHOLDER;
+  }
+}
+
+// `instanceof` checks the prototype chain of this realm, so an `Error`, `Map`
+// or `Set` from another realm, such as a `vm` context or an iframe, is shown
+// as JSON.
+function formatReadableObject(value: object): string {
   if (value instanceof Error) {
     return formatError(value);
   }
@@ -63,26 +78,17 @@ function formatObject(value: object): string {
     return `Set(${value.size})`;
   }
 
-  return stringifyObject(value);
+  // `JSON.stringify` returns `undefined` for some values despite its type.
+  return JSON.stringify(value) ?? OBJECT_PLACEHOLDER;
 }
 
+// `name` and `message` can hold any value at runtime, despite their types.
 function formatError(error: Error): string {
-  try {
-    const { name, message } = error;
-    return message === '' ? name : `${name}: ${message}`;
-  } catch {
-    // A `name` or `message` getter may throw.
-    return OBJECT_PLACEHOLDER;
-  }
-}
-
-function stringifyObject(value: object): string {
-  try {
-    // `JSON.stringify` returns `undefined` for some values despite its type.
-    return JSON.stringify(value) ?? OBJECT_PLACEHOLDER;
-  } catch {
-    return OBJECT_PLACEHOLDER;
-  }
+  const name: unknown = error.name;
+  const message: unknown = error.message;
+  const nameText = String(name);
+  const messageText = String(message);
+  return messageText === '' ? nameText : `${nameText}: ${messageText}`;
 }
 
 function truncate(text: string): string {
