@@ -1,4 +1,4 @@
-Copied from the mrzli-jslib meta repository by `.meta/bin/dev libs sync-conventions`. Edit it there, not in this library.
+Copied from the mrzli-jslib meta repository by `.meta/bin/dev libs sync`. Edit it there, not in this library.
 
 # Testing
 
