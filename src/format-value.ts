@@ -11,11 +11,11 @@ const HIGH_SURROGATE_END = 0xdbff;
  * JSON. A function is shown as `[function]`, and an object that cannot be
  * turned into JSON, such as one with a circular reference or a `BigInt`
  * value, is shown as `[object]`. Any other value is shown with `String`.
- * A result longer than 50 characters is cut to 50 characters, never inside a
- * surrogate pair, and ends with `…`.
+ * A result longer than 50 UTF-16 code units is cut to at most 50, never inside
+ * a surrogate pair, and ends with `…`. The function never throws.
  *
  * @param value The value to format. It can be of any type.
- * @returns The text for `value`. It never throws.
+ * @returns The text for `value`.
  * @example
  * formatValue('multiply'); // '"multiply"'
  * formatValue({ id: 1 }); // '{"id":1}'

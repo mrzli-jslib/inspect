@@ -7,7 +7,7 @@ Turns any value into a short, safe text for messages.
 ```ts
 import { formatValue } from '@mrzli-jslib/inspect';
 
-const value: unknown = JSON.parse(input);
+const value: unknown = JSON.parse('"7"');
 throw new Error(`'value' must be a number, got ${formatValue(value)}`);
 ```
 
@@ -22,7 +22,7 @@ Formats a value as a short text for a message, such as an error message. It neve
 - A function is shown as `[function]`.
 - An object that cannot be turned into JSON, such as one with a circular reference or a `BigInt` value, is shown as `[object]`.
 - Any other value, such as a number, `null`, `undefined` or a symbol, is shown with `String`.
-- A result longer than 50 characters is cut to 50 characters, never inside a surrogate pair, and ends with `…`.
+- A result longer than 50 UTF-16 code units is cut to at most 50, never inside a surrogate pair, and ends with `…`.
 
 ```ts
 formatValue('multiply'); // '"multiply"'
