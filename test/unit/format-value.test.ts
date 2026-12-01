@@ -8,6 +8,20 @@ function createCircular(): Record<string, unknown> {
   return circular;
 }
 
+function createThrowingError(): Error {
+  const error = new Error('boom');
+  Object.defineProperty(error, 'message', {
+    get: () => {
+      throw new Error('getter');
+    },
+  });
+  return error;
+}
+
+class CustomError extends Error {
+  public override name = 'CustomError';
+}
+
 describe('format-value', () => {
   describe('formatValue()', () => {
     interface Example {
@@ -28,6 +42,51 @@ describe('format-value', () => {
       { description: 'shows an object as JSON', input: { id: 1 }, expected: '{"id":1}' },
       { description: 'shows an array as JSON', input: [1, 'b'], expected: '[1,"b"]' },
       { description: 'shows a function as a placeholder', input: () => 1, expected: '[function]' },
+      {
+        description: 'shows an error as name and message',
+        input: new Error('boom'),
+        expected: 'Error: boom',
+      },
+      {
+        description: 'shows an error subclass with its own name',
+        input: new TypeError('bad'),
+        expected: 'TypeError: bad',
+      },
+      {
+        description: 'shows a custom error by its name property',
+        input: new CustomError('oops'),
+        expected: 'CustomError: oops',
+      },
+      {
+        description: 'shows an error without a message as its name',
+        input: new Error(),
+        expected: 'Error',
+      },
+      {
+        description: 'replaces an error whose message cannot be read',
+        input: createThrowingError(),
+        expected: '[object]',
+      },
+      {
+        description: 'shows a map as its size',
+        input: new Map([
+          [1, 'a'],
+          [2, 'b'],
+        ]),
+        expected: 'Map(2)',
+      },
+      { description: 'shows an empty map', input: new Map(), expected: 'Map(0)' },
+      { description: 'shows a set as its size', input: new Set([1, 2, 3]), expected: 'Set(3)' },
+      {
+        description: 'truncates a long error message',
+        input: new Error('a'.repeat(100)),
+        expected: `Error: ${'a'.repeat(43)}…`,
+      },
+      {
+        description: 'does not split a surrogate pair in an error message',
+        input: new Error(`${'a'.repeat(42)}😀${'b'.repeat(10)}`),
+        expected: `Error: ${'a'.repeat(42)}…`,
+      },
       {
         description: 'formats an object with a null prototype',
         input: Object.assign(Object.create(null), { id: 1 }),
