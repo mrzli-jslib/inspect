@@ -20,6 +20,7 @@ const HIGH_SURROGATE_END = 0xdbff;
  *
  * @param value The value to format. It can be of any type.
  * @returns The text for `value`.
+ *
  * @example
  * formatValue('multiply'); // '"multiply"'
  * formatValue({ id: 1 }); // '{"id":1}'
