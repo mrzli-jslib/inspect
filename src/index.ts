@@ -1,1 +1,1 @@
-export * from './format-value';
+export { formatValue } from './format-value';
