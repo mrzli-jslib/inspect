@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { errorMessageOf } from '../../src/error-message-of';
+import { createErrorWithThrowingMessage, createRevokedProxy, CustomError } from './test-values';
 
 function createErrorWithMessage(message: unknown): Error {
   const error = new Error();
   Object.defineProperty(error, 'message', { value: message });
-  return error;
-}
-
-function createThrowingError(): Error {
-  const error = new Error('boom');
-  Object.defineProperty(error, 'message', {
-    get: () => {
-      throw new Error('getter');
-    },
-  });
   return error;
 }
 
@@ -24,16 +15,6 @@ function createForeignRealmError(message: string): object {
   const error = new Error(message);
   Object.setPrototypeOf(error, Object.prototype);
   return error;
-}
-
-function createRevokedProxy(): object {
-  const { proxy, revoke } = Proxy.revocable({}, {});
-  revoke();
-  return proxy;
-}
-
-class CustomError extends Error {
-  public override name = 'CustomError';
 }
 
 describe('error-message-of', () => {
@@ -97,7 +78,7 @@ describe('error-message-of', () => {
       },
       {
         description: 'replaces an error whose message cannot be read',
-        input: createThrowingError(),
+        input: createErrorWithThrowingMessage(),
         expected: '[object]',
       },
       {

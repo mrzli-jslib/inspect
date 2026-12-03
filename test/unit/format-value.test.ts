@@ -1,27 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatValue } from '../../src/format-value';
+import { createErrorWithThrowingMessage, createRevokedProxy, CustomError } from './test-values';
 
 function createCircular(): Record<string, unknown> {
   const circular: Record<string, unknown> = {};
   circular['self'] = circular;
   return circular;
-}
-
-function createThrowingError(): Error {
-  const error = new Error('boom');
-  Object.defineProperty(error, 'message', {
-    get: () => {
-      throw new Error('getter');
-    },
-  });
-  return error;
-}
-
-function createRevokedProxy(): object {
-  const { proxy, revoke } = Proxy.revocable({}, {});
-  revoke();
-  return proxy;
 }
 
 function createThrowingGetterObject(): object {
@@ -36,10 +21,6 @@ function createErrorWithName(name: unknown): Error {
   const error = new Error();
   Object.defineProperty(error, 'name', { value: name });
   return error;
-}
-
-class CustomError extends Error {
-  public override name = 'CustomError';
 }
 
 class ThrowingSizeMap extends Map<unknown, unknown> {
@@ -100,7 +81,7 @@ describe('format-value', () => {
       },
       {
         description: 'replaces an error whose message cannot be read',
-        input: createThrowingError(),
+        input: createErrorWithThrowingMessage(),
         expected: '[object]',
       },
       {
