@@ -1,6 +1,6 @@
 # Inspect
 
-Turns any value into a short, safe text for messages.
+Turns any value into safe text for messages.
 
 ## Usage
 

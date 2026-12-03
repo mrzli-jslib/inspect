@@ -1,7 +1,7 @@
 {
   "name": "@mrzli-jslib/inspect",
   "version": "0.0.0",
-  "description": "Turns any value into a short, safe text for messages.",
+  "description": "Turns any value into safe text for messages.",
   "homepage": "https://github.com/mrzli-jslib/inspect#readme",
   "bugs": {
     "url": "https://github.com/mrzli-jslib/inspect/issues"
