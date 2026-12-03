@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+
 import { describe, expect, it } from 'vitest';
 
 import { formatValue } from '../../src/format-value';
@@ -91,6 +93,11 @@ describe('format-value', () => {
           [2, 'b'],
         ]),
         expected: 'Map(2)',
+      },
+      {
+        description: 'shows an error from another realm with its name and message',
+        input: runInNewContext('new Error("boom")'),
+        expected: 'Error: boom',
       },
       { description: 'shows an empty map', input: new Map(), expected: 'Map(0)' },
       { description: 'shows a set as its size', input: new Set([1, 2, 3]), expected: 'Set(3)' },
@@ -188,6 +195,11 @@ describe('format-value', () => {
         expect(actual).toBe(expected);
       });
     }
+
+    it('does not throw for an object that sets its toStringTag to Error', () => {
+      const lookAlike = { [Symbol.toStringTag]: 'Error', message: 'boom' };
+      expect(() => formatValue(lookAlike)).not.toThrow();
+    });
 
     it('truncates a long object', () => {
       const actual = formatValue({ text: 'a'.repeat(100) });

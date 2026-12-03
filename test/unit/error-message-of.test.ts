@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+
 import { describe, expect, it } from 'vitest';
 
 import { errorMessageOf } from '../../src/error-message-of';
@@ -6,14 +8,6 @@ import { createErrorWithThrowingMessage, createRevokedProxy, CustomError } from 
 function createErrorWithMessage(message: unknown): Error {
   const error = new Error();
   Object.defineProperty(error, 'message', { value: message });
-  return error;
-}
-
-// An error from another realm, such as a `vm` context or an iframe, has a
-// prototype chain without this realm's `Error.prototype`.
-function createForeignRealmError(message: string): object {
-  const error = new Error(message);
-  Object.setPrototypeOf(error, Object.prototype);
   return error;
 }
 
@@ -82,9 +76,14 @@ describe('error-message-of', () => {
         expected: '[object]',
       },
       {
-        description: 'shows an error from another realm as JSON',
-        input: createForeignRealmError('boom'),
-        expected: '{}',
+        description: 'gives the message of an error from another realm',
+        input: runInNewContext('new Error("boom")'),
+        expected: 'boom',
+      },
+      {
+        description: 'gives the name of an error without a message from another realm',
+        input: runInNewContext('new TypeError()'),
+        expected: 'TypeError',
       },
       {
         description: 'gives a string without quotes',
@@ -133,6 +132,11 @@ describe('error-message-of', () => {
         expected: `{"text":"${'a'.repeat(41)}…`,
       },
     ];
+
+    it('does not throw for an object that sets its toStringTag to Error', () => {
+      const lookAlike = { [Symbol.toStringTag]: 'Error', message: 'boom' };
+      expect(() => errorMessageOf(lookAlike)).not.toThrow();
+    });
 
     for (const { description, input, expected } of EXAMPLES) {
       it(description, () => {

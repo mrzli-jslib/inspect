@@ -1,4 +1,5 @@
 import { formatValue } from './format-value';
+import { isError, type ErrorLike } from './is-error';
 
 /**
  * Gives the message of a value that a `catch` or a rejected promise gave, for
@@ -7,10 +8,9 @@ import { formatValue } from './format-value';
  * itself, both in full and without quotes. When that text is empty, or the
  * message is not a string or cannot be read, the result is the short text that
  * `formatValue` gives for the value, such as the name of an `Error` without a
- * message. Any other value gives that text too. An `Error` is recognized with
- * `instanceof`, as in
- * `formatValue`, so one from another realm, such as a `vm` context or an
- * iframe, counts as any other object. Neither an error's `cause` nor an
+ * message. Any other value gives that text too. An `Error` from another realm,
+ * such as a `vm` context or an iframe, is recognized as in `formatValue`.
+ * Neither an error's `cause` nor an
  * `AggregateError`'s `errors` is read. The function never throws.
  *
  * @param value The value that a `catch` or a rejected promise gave. It can be
@@ -36,17 +36,16 @@ function messageText(value: unknown): string {
     return value;
   }
 
-  // `instanceof` throws on a revoked `Proxy`, and a `message` getter may throw.
+  // `isError` throws on a revoked `Proxy`, and a `message` getter may throw.
   // `formatValue` shows such a value, as it shows any value without a message.
   try {
-    return value instanceof Error ? stringMessage(value) : '';
+    return isError(value) ? stringMessage(value) : '';
   } catch {
     return '';
   }
 }
 
-// `message` can hold any value at runtime, despite its type.
-function stringMessage(error: Error): string {
+function stringMessage(error: ErrorLike): string {
   const message: unknown = error.message;
   return typeof message === 'string' ? message : '';
 }
