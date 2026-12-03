@@ -11,6 +11,16 @@ const value: unknown = JSON.parse('"7"');
 throw new Error(`'value' must be a number, got ${formatValue(value)}`);
 ```
 
+```ts
+import { errorMessageOf } from '@mrzli-jslib/inspect';
+
+try {
+  await save(trade);
+} catch (error) {
+  setStatus(`Not saved: ${errorMessageOf(error)}`);
+}
+```
+
 ## API
 
 ### `formatValue`
@@ -34,6 +44,25 @@ formatValue(new Map([[1, 2]])); // 'Map(1)'
 formatValue(() => 1); // '[function]'
 formatValue(undefined); // 'undefined'
 formatValue('a'.repeat(100)); // 49 times "a" after an opening quote, then "…"
+```
+
+### `errorMessageOf`
+
+Gives the message of a value that a `catch` or a rejected promise gave, for a message shown to a person. It never throws, whatever the value is, unlike `error instanceof Error ? error.message : String(error)`, which throws for a value such as an object without a prototype or a revoked `Proxy`.
+
+- An `Error`, including a subclass such as `TypeError` or `AggregateError`, gives its `message`, in full.
+- A string gives itself, in full and without quotes.
+- When that text is empty, or the message is not a string or cannot be read, the result is the text that `formatValue` gives for the value, such as `TypeError` for a `TypeError` without a message, or `""` for an empty string.
+- Any other value gives the text that `formatValue` gives, such as `{"code":42}` or `undefined`.
+- An `Error` is recognized with `instanceof`, as in `formatValue`, so one from another realm, such as a `vm` context or an iframe, counts as any other object.
+- Neither an error's `cause` nor an `AggregateError`'s `errors` is read.
+
+```ts
+errorMessageOf(new Error('Not found')); // 'Not found'
+errorMessageOf(new TypeError()); // 'TypeError'
+errorMessageOf('Network down'); // 'Network down'
+errorMessageOf({ code: 42 }); // '{"code":42}'
+errorMessageOf(undefined); // 'undefined'
 ```
 
 ## License
