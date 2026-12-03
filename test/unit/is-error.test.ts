@@ -55,7 +55,10 @@ describe('is-error', () => {
     }
 
     it('throws for a revoked proxy', () => {
-      expect(() => isError(createRevokedProxy())).toThrow(TypeError);
+      const call = (): void => {
+        isError(createRevokedProxy());
+      };
+      expect(call).toThrow(TypeError);
     });
   });
 });

@@ -16,7 +16,8 @@ export interface ErrorLike {
  * error of another realm answers. An object that sets its `Symbol.toStringTag`
  * to `'Error'` counts too.
  *
- * Throws for a value on which either test throws, such as a revoked `Proxy`.
+ * @throws {TypeError} For a value on which either test throws, such as a
+ * revoked `Proxy`.
  *
  * @param value The value to test. It can be of any type.
  * @returns Whether `value` is an `Error` or looks like one.

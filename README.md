@@ -28,7 +28,7 @@ try {
 Formats a value as a short text for a message, such as an error message. It never throws, whatever the value is.
 
 - A string is shown in double quotes, with escapes as in JSON.
-- An `Error`, including a subclass and an error from another realm, such as a `vm` context or an iframe, is shown as `<name>: <message>`, such as `Error: boom` or `TypeError: bad`. When the message is empty, only the name is shown.
+- An `Error`, including a subclass and an error from another realm, such as a `vm` context or an iframe, or an object whose `Symbol.toStringTag` is `'Error'`, is shown as `<name>: <message>`, such as `Error: boom` or `TypeError: bad`. When the message is empty, only the name is shown.
 - A `Map` is shown as `Map(<size>)` and a `Set` as `Set(<size>)`, such as `Map(2)`.
 - Any other object or array is shown as JSON.
 - A function is shown as `[function]`.
@@ -54,7 +54,7 @@ Gives the message of a value that a `catch` or a rejected promise gave, for a me
 - A string gives itself, in full and without quotes.
 - When that text is empty, or the message is not a string or cannot be read, the result is the text that `formatValue` gives for the value, such as `TypeError` for a `TypeError` without a message, or `""` for an empty string.
 - Any other value gives the text that `formatValue` gives, such as `{"code":42}` or `undefined`.
-- An `Error` from another realm, such as a `vm` context or an iframe, is recognized as in `formatValue`.
+- An `Error` from another realm, such as a `vm` context or an iframe, or an object whose `Symbol.toStringTag` is `'Error'`, is recognized as in `formatValue`.
 - Neither an error's `cause` nor an `AggregateError`'s `errors` is read.
 
 ```ts

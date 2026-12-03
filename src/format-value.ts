@@ -10,8 +10,8 @@ const HIGH_SURROGATE_END = 0xdbff;
 /**
  * Formats a value as a short text for a message, such as an error message.
  * Strings are quoted, with escapes as in JSON. An `Error`, including a
- * subclass and an error from another realm, such as a `vm` context or an
- * iframe, is shown as `<name>: <message>`, or as just the name when the
+ * subclass, an error from another realm such as a `vm` context or an iframe,
+ * and an object whose `Symbol.toStringTag` is `'Error'`, is shown as `<name>: <message>`, or as just the name when the
  * message is empty. A `Map` is shown as `Map(<size>)` and a `Set` as
  * `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
  * shown as `[function]`, and an object that cannot be read or turned into

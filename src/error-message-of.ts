@@ -9,9 +9,9 @@ import { isError, type ErrorLike } from './is-error';
  * message is not a string or cannot be read, the result is the short text that
  * `formatValue` gives for the value, such as the name of an `Error` without a
  * message. Any other value gives that text too. An `Error` from another realm,
- * such as a `vm` context or an iframe, is recognized as in `formatValue`.
- * Neither an error's `cause` nor an
- * `AggregateError`'s `errors` is read. The function never throws.
+ * such as a `vm` context or an iframe, or an object whose `Symbol.toStringTag`
+ * is `'Error'`, is recognized as in `formatValue`. Neither an error's `cause`
+ * nor an `AggregateError`'s `errors` is read. The function never throws.
  *
  * @param value The value that a `catch` or a rejected promise gave. It can be
  * of any type.

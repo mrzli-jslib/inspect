@@ -51,6 +51,11 @@ describe('error-message-of', () => {
         expected: 'a'.repeat(100),
       },
       {
+        description: 'gives the message of an object that sets its toStringTag to Error',
+        input: { [Symbol.toStringTag]: 'Error', message: 'boom' },
+        expected: 'boom',
+      },
+      {
         description: 'gives the name of an error without a message',
         input: new Error(),
         expected: 'Error',
@@ -132,11 +137,6 @@ describe('error-message-of', () => {
         expected: `{"text":"${'a'.repeat(41)}…`,
       },
     ];
-
-    it('does not throw for an object that sets its toStringTag to Error', () => {
-      const lookAlike = { [Symbol.toStringTag]: 'Error', message: 'boom' };
-      expect(() => errorMessageOf(lookAlike)).not.toThrow();
-    });
 
     for (const { description, input, expected } of EXAMPLES) {
       it(description, () => {
