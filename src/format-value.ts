@@ -17,8 +17,8 @@ const HIGH_SURROGATE_END = 0xdbff;
  * that is not a string is shown as `Error`. An error from another realm whose
  * `Symbol.toStringTag` is not `'Error'`, such as a `DOMException` from an
  * iframe, is not recognized and is shown as JSON. A `Map` is shown as
- * `Map(<size>)` and a `Set` as `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
- * shown as `[function]`, and an object that cannot be read or turned into
+ * `Map(<size>)` and a `Set` as `Set(<size>)`. Other objects and arrays are
+ * shown as JSON. A function is shown as `[function]`, and an object that cannot be read or turned into
  * JSON, such as a revoked `Proxy`, one whose getter throws, or one with a
  * circular reference or a `BigInt` value, is shown as `[object]`. Any other
  * value is shown with `String`.
