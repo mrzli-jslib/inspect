@@ -1,7 +1,7 @@
 /**
  * What an `Error` or an object that looks like one carries. An object that only
  * sets its `Symbol.toStringTag` to `'Error'` has neither field, and a field can
- * hold any value at runtime, so both are `unknown`.
+ * hold any value at runtime, so both are optional and `unknown`.
  */
 export interface ErrorLike {
   readonly name?: unknown;
