@@ -28,7 +28,7 @@ try {
 Formats a value as a short text for a message, such as an error message. It never throws, whatever the value is.
 
 - A string is shown in double quotes, with escapes as in JSON.
-- An `Error`, including a subclass and an error from another realm, such as a `vm` context or an iframe, or an object whose `Symbol.toStringTag` is `'Error'`, is shown as `<name>: <message>`, such as `Error: boom` or `TypeError: bad`. When the message is empty, only the name is shown. When the name is not a string, as on an object that only sets its `Symbol.toStringTag`, it is shown as `Error`.
+- An `Error`, including a subclass and an error from another realm, such as a `vm` context or an iframe, or an object whose `Symbol.toStringTag` is `'Error'`, is shown as `<name>: <message>`, such as `Error: boom` or `TypeError: bad`. When the message is empty, only the name is shown. When the name is not a string, as on an object that only sets its `Symbol.toStringTag`, it is shown as `Error`. An error from another realm whose `Symbol.toStringTag` is not `'Error'`, such as a `DOMException` from an iframe, is not recognized and is shown as JSON.
 - A `Map` is shown as `Map(<size>)` and a `Set` as `Set(<size>)`, such as `Map(2)`.
 - Any other object or array is shown as JSON.
 - A function is shown as `[function]`.

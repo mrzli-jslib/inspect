@@ -16,11 +16,12 @@ export interface ErrorLike {
  * error of another realm answers. An object that sets its `Symbol.toStringTag`
  * to `'Error'` counts too.
  *
- * @throws {TypeError} For a value on which either test throws, such as a
- * revoked `Proxy`.
+ * An error from another realm whose `Symbol.toStringTag` is not `'Error'`,
+ * such as a `DOMException` from an iframe, does not count.
  *
  * @param value The value to test. It can be of any type.
  * @returns Whether `value` is an `Error` or looks like one.
+ * @throws {unknown} For a value on which either test throws, such as a revoked `Proxy`.
  */
 export function isError(value: unknown): value is ErrorLike {
   return value instanceof Error || Object.prototype.toString.call(value) === '[object Error]';

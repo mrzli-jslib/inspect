@@ -14,8 +14,10 @@ const HIGH_SURROGATE_END = 0xdbff;
  * subclass, an error from another realm such as a `vm` context or an iframe,
  * and an object whose `Symbol.toStringTag` is `'Error'`, is shown as
  * `<name>: <message>`, or as just the name when the message is empty. A name
- * that is not a string is shown as `Error`. A `Map` is shown as `Map(<size>)` and a `Set` as
- * `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
+ * that is not a string is shown as `Error`. An error from another realm whose
+ * `Symbol.toStringTag` is not `'Error'`, such as a `DOMException` from an
+ * iframe, is not recognized and is shown as JSON. A `Map` is shown as
+ * `Map(<size>)` and a `Set` as `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
  * shown as `[function]`, and an object that cannot be read or turned into
  * JSON, such as a revoked `Proxy`, one whose getter throws, or one with a
  * circular reference or a `BigInt` value, is shown as `[object]`. Any other
@@ -88,8 +90,8 @@ function formatReadableObject(value: object): string {
   return JSON.stringify(value) ?? OBJECT_PLACEHOLDER;
 }
 
-// A name that is not a string, such as none on an object that only looks like an
-// error, shows as `Error`.
+// A name that is not a string, such as a missing one on an object that only
+// sets its `Symbol.toStringTag`, shows as `Error`.
 function formatError(error: ErrorLike): string {
   const { name, message } = error;
   const nameText = typeof name === 'string' ? name : DEFAULT_ERROR_NAME;
