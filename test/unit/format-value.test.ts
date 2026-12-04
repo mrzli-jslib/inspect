@@ -72,14 +72,14 @@ describe('format-value', () => {
         expected: 'Error',
       },
       {
-        description: 'shows an error whose name is a symbol',
+        description: 'shows an error whose name is not a string as Error',
         input: createErrorWithName(Symbol('tag')),
-        expected: 'Symbol(tag)',
+        expected: 'Error',
       },
       {
-        description: 'shows an error whose name is undefined',
+        description: 'shows an error whose name is undefined as Error',
         input: createErrorWithName(undefined),
-        expected: 'undefined',
+        expected: 'Error',
       },
       {
         description: 'replaces an error whose message cannot be read',
@@ -100,9 +100,9 @@ describe('format-value', () => {
         expected: 'Error: boom',
       },
       {
-        description: 'shows an object that sets its toStringTag to Error as an error',
+        description: 'shows an object that sets its toStringTag to Error as an error named Error',
         input: { [Symbol.toStringTag]: 'Error', message: 'boom' },
-        expected: 'undefined: boom',
+        expected: 'Error: boom',
       },
       { description: 'shows an empty map', input: new Map(), expected: 'Map(0)' },
       { description: 'shows a set as its size', input: new Set([1, 2, 3]), expected: 'Set(3)' },

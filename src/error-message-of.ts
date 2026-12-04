@@ -1,5 +1,5 @@
 import { formatValue } from './format-value';
-import { isError, type ErrorLike } from './is-error';
+import { isError } from './is-error';
 
 /**
  * Gives the message of a value that a `catch` or a rejected promise gave, for
@@ -39,13 +39,12 @@ function messageText(value: unknown): string {
   // `isError` throws on a revoked `Proxy`, and a `message` getter may throw.
   // `formatValue` shows such a value, as it shows any value without a message.
   try {
-    return isError(value) ? stringMessage(value) : '';
+    return isError(value) ? stringMessage(value.message) : '';
   } catch {
     return '';
   }
 }
 
-function stringMessage(error: ErrorLike): string {
-  const message: unknown = error.message;
+function stringMessage(message: unknown): string {
   return typeof message === 'string' ? message : '';
 }

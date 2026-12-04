@@ -2,6 +2,7 @@ import { isError, type ErrorLike } from './is-error';
 
 const MAX_LENGTH = 50;
 const ELLIPSIS = '…';
+const DEFAULT_ERROR_NAME = 'Error';
 const OBJECT_PLACEHOLDER = '[object]';
 const FUNCTION_PLACEHOLDER = '[function]';
 const HIGH_SURROGATE_START = 0xd800;
@@ -11,8 +12,9 @@ const HIGH_SURROGATE_END = 0xdbff;
  * Formats a value as a short text for a message, such as an error message.
  * Strings are quoted, with escapes as in JSON. An `Error`, including a
  * subclass, an error from another realm such as a `vm` context or an iframe,
- * and an object whose `Symbol.toStringTag` is `'Error'`, is shown as `<name>: <message>`, or as just the name when the
- * message is empty. A `Map` is shown as `Map(<size>)` and a `Set` as
+ * and an object whose `Symbol.toStringTag` is `'Error'`, is shown as
+ * `<name>: <message>`, or as just the name when the message is empty. A name
+ * that is not a string is shown as `Error`. A `Map` is shown as `Map(<size>)` and a `Set` as
  * `Set(<size>)`. Other objects and arrays are shown as JSON. A function is
  * shown as `[function]`, and an object that cannot be read or turned into
  * JSON, such as a revoked `Proxy`, one whose getter throws, or one with a
@@ -86,11 +88,11 @@ function formatReadableObject(value: object): string {
   return JSON.stringify(value) ?? OBJECT_PLACEHOLDER;
 }
 
-// `name` and `message` can hold any value at runtime, despite their types.
+// A name that is not a string, such as none on an object that only looks like an
+// error, shows as `Error`.
 function formatError(error: ErrorLike): string {
-  const name: unknown = error.name;
-  const message: unknown = error.message;
-  const nameText = String(name);
+  const { name, message } = error;
+  const nameText = typeof name === 'string' ? name : DEFAULT_ERROR_NAME;
   const messageText = String(message);
   return messageText === '' ? nameText : `${nameText}: ${messageText}`;
 }
